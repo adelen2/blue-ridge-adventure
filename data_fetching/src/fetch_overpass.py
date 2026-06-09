@@ -4,8 +4,8 @@ from pathlib import Path
 import geopandas as gpd
 import overpass
 
-from sources import ROUTE_GPX, ROUTE_BUFFER_MILES, overpass_sources
-from utils import export_to_geojson, get_route_bbox_with_buffer, validate_and_reproject
+from sources import route, overpass_sources
+from .utils import get_route_bbox_with_buffer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -39,13 +39,11 @@ def fetch_from_overpass(query: str, source_name: str) -> gpd.GeoDataFrame:
     feats_gdf = gpd.GeoDataFrame.from_features(features, crs=4326)
     return feats_gdf
 
-
-if __name__ == "__main__":
-    gpx_path = Path(__file__).parent / ROUTE_GPX
-    bbox = get_route_bbox_with_buffer(gpx_path, ROUTE_BUFFER_MILES)
-
+def run_overpass(gpx_path: Path) -> list[tuple[str, gpd.GeoDataFrame]]:
+    bbox = get_route_bbox_with_buffer(gpx_path, route.buffer_miles)
+    gdfs = []
     for source in overpass_sources:
         query = build_overpass_query(bbox, source.osm_tags)
         gdf = fetch_from_overpass(query, source.name)
-        gdf = validate_and_reproject(gdf)
-        export_to_geojson(gdf, source.out_file_name, source.out_dir)
+        gdfs.append((source.out_file_name, gdf))
+    return gdfs

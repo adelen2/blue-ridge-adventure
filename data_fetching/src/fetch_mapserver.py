@@ -5,8 +5,8 @@ import requests
 
 import geopandas as gpd
 
-from sources import ROUTE_GPX, ROUTE_BUFFER_MILES, mapserver_sources
-from utils import export_to_geojson, get_route_bbox_with_buffer, validate_and_reproject
+from sources import route, mapserver_sources
+from .utils import export_to_geojson, get_route_bbox_with_buffer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -67,37 +67,13 @@ def fetch_features_from_mapserver(
     return features_gdf
 
 
-def drop_and_rename_fields(features_gdf, field_map) -> gpd.GeoDataFrame:
-    """Drops and renames fields from the source using source.field_mapping
-
-    Note all fields not contained in the mapping are dropped.
-
-    Args:
-    ----
-    features_gdf: GeoDataFrame
-        Input geodataframe containing all original fields from source
-    field_map: dict
-        Field map object containing pairs of old_name:new_name to map with.
-
-    Returns:
-    ----
-    GeoDataFrame:
-        Output geodataframe with fields removed and renamed.
-    """
-    features_gdf = features_gdf[list(field_map.keys())]
-    features_gdf.rename(columns=field_map, inplace=True)
-
-    return features_gdf
-
-
-if __name__ == "__main__":
-    gpx_path = Path(__file__).parent / ROUTE_GPX
-    bbox = get_route_bbox_with_buffer(gpx_path, ROUTE_BUFFER_MILES)
-
+def run_mapserver(gpx_path: Path) -> list[tuple[str, gpd.GeoDataFrame]]:
+    bbox = get_route_bbox_with_buffer(gpx_path, route.buffer_miles)
+    out_gdfs = []
     for source in mapserver_sources:
-        features = fetch_features_from_mapserver(
+        gdf = fetch_features_from_mapserver(
             source.url, source.layer_id, source.name, source.feature_query, bbox
         )
-        validated_gdf = validate_and_reproject(features)
-        processed_gdf = drop_and_rename_fields(validated_gdf, source.field_mapping)
-        export_to_geojson(processed_gdf, source.out_file_name, source.out_dir)
+        out_gdfs.append((source.out_file_name, gdf))
+    return out_gdfs
+

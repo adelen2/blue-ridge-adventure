@@ -27,7 +27,7 @@ def get_route_bbox_with_buffer(
 
 
 def validate_and_reproject(
-    features_gdf: gpd.GeoDataFrame, to_crs: int = 4326
+    feature_gdf: gpd.GeoDataFrame, to_crs: int = 4326
 ) -> gpd.GeoDataFrame:
     """Attempts to fix invalid geometries using make_valid.
 
@@ -36,7 +36,7 @@ def validate_and_reproject(
     Args:
     ----
     features_gdf: GeoDataFrame:
-        Input geodataframe containing unprocessed data from a source server
+        Input geodataframes containing unprocessed data from a source server
     to_crs: int = 4326:
         CRS to project to
 
@@ -45,24 +45,28 @@ def validate_and_reproject(
     GeoDataFrame:
         Reprojected output data with invalid geometry corrected or removed.
     """
-    if not all(features_gdf.geometry.is_valid):
-        logger.info("Invalid features found, attempting to fix..")
-        features_gdf = features_gdf[features_gdf.geometry.notna()].copy()
-        features_gdf["geometry"] = features_gdf.geometry.make_valid()
 
-        if not all(features_gdf.geometry.is_valid):
+    if not all(feature_gdf.geometry.is_valid):
+        logger.info("Invalid features found, attempting to fix..")
+        feature_gdf = feature_gdf[feature_gdf.geometry.notna()].copy()
+        feature_gdf["geometry"] = feature_gdf.geometry.make_valid()
+
+        if not all(feature_gdf.geometry.is_valid):
             logger.warning("Invalid features remaining")
         else:
             logger.info("All invalid geometries fixed or removed")
 
-    if to_crs and features_gdf.crs != to_crs:
+    if to_crs and feature_gdf.crs != to_crs:
         logger.info(
-            f"Feature CRS: {features_gdf.crs} not equal to "
+            f"Feature CRS: {feature_gdf.crs} not equal to "
             f"Desired CRS: {to_crs}, reprojecting..."
         )
-        features_gdf = features_gdf.to_crs(to_crs)
+        feature_gdf = feature_gdf.to_crs(to_crs)
 
-    return features_gdf
+    # explode geoms to handle mixed geometry types.
+    feature_gdf = feature_gdf.explode(index_parts=False).reset_index(drop=True)
+
+    return feature_gdf
 
 
 def export_to_geojson(
@@ -71,8 +75,12 @@ def export_to_geojson(
     file_dir: str,
     overwrite: bool = True,
 ):
-    """Exports a geodataframe to a geojson file."""
-    out_file = Path(__file__).parent.parent / file_dir / f"{file_name}.geojson"
+    """Exports a geodataframe to a geojson file.
+    
+    currently unused in the pipeline but useful for validating
+    individual files while debugging.
+    """
+    out_file = Path(__file__).parent.parent.parent / file_dir / f"{file_name}.geojson"
     logger.info(f"Exporting features gdf to file: {out_file}")
     if out_file.exists() and overwrite is True:
         logger.warning(f"File at location {out_file} already exists, overwriting!")

@@ -2,4 +2,4 @@ launch.json
 app/.github
 app/node_modules
 app/dist
-data_fetching/__pycache__
+**/__pycache__/

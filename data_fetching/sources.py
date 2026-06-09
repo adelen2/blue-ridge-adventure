@@ -1,7 +1,11 @@
 from dataclasses import dataclass
 
-ROUTE_GPX = "va_blue_ridge_route.gpx"
-ROUTE_BUFFER_MILES = 10
+@dataclass
+class RouteSource:
+    gpx_file: str
+    buffer_miles: float
+    marker_intervals: list[int]
+    out_dir: str = "app/data"
 
 
 @dataclass
@@ -41,6 +45,12 @@ usfs_mvum = MapServerSource(
     layer_id=1,
     out_file_name="usfs_mvum",
     field_mapping={"geometry": "geometry"},
+)
+
+route = RouteSource(
+    gpx_file="data/va_blue_ridge_route.gpx",
+    buffer_miles=10,
+    marker_intervals=[3, 10],
 )
 
 overpass_sources = [campgrounds, wineries]
