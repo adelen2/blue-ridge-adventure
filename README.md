@@ -5,7 +5,6 @@ blue-ridge-adventure is a multimodal offroad route in Virginia's Blue Ridge inte
 
 In general, the route provides ample possibilities for dispersed camping, but several campgrounds along and near the route are highlighted on the map. Finally, Virginia's Blue Ridge is wine country, so wineries within 10 miles of the route are also highlighted as well that could serve as a place to start or end the trip.
 
-
 ---
 ### Project Structure
 ```
@@ -63,7 +62,14 @@ To install the Python dependencies, run `pip install -r requirements.txt` from `
 ---
 
 ### Potential next steps
+This project is definitely still rough around the edges and could use much refinement, and there are plenty of things left to do if I had more time! Ideally this would be displayed as a web application, but I tried to keep this project scoped to the given time box.
+
+TODOS:
+- Take the time to create a prettier map in QGIS!
+- create styles programmatically and/or wrap into the GPKG.
+- Adding a web application
 - Incorporating new datasets:
+    - contours
     - waterways
     - trail statuses from https://usoffroad.org/us-trails.php
 - Adding tests
